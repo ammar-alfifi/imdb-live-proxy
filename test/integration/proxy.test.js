@@ -291,3 +291,26 @@ test('GET /series و/season: عنوان غير موجود أو فيلم = 404 ل
   assert.equal((await request('/series/tt9999999999')).status, 404);
   assert.equal((await request('/season/tt9999999999/1')).status, 404);
 });
+
+test('ضغط gzip: كل موسم يحمل جسمه ولا يعيد جسم موسم آخر', async () => {
+  const a = await request('/season/tt0096697/38', { headers: { 'accept-encoding': 'gzip' } });
+  const b = await request('/season/tt0096697/39', { headers: { 'accept-encoding': 'gzip' } });
+  assert.equal(a.status, 200);
+  assert.equal(b.status, 200);
+  assert.match(a.headers.get('content-encoding') ?? '', /gzip/);
+  assert.match(b.headers.get('content-encoding') ?? '', /gzip/);
+  const ja = await a.json();
+  const jb = await b.json();
+  assert.equal(ja.season, 38);
+  assert.equal(jb.season, 39);
+  assert.notEqual(ja.episodes[0].resolvedId, jb.episodes[0].resolvedId);
+});
+
+test('ETag: موسمان مختلفان لا يتبادلان 304', async () => {
+  const a = await request('/season/tt0096697/38', { headers: { 'accept-encoding': 'gzip' } });
+  const etag = a.headers.get('etag');
+  assert.ok(etag);
+  const b = await request('/season/tt0096697/39', { headers: { 'if-none-match': etag } });
+  assert.equal(b.status, 200);
+  assert.equal((await b.json()).season, 39);
+});

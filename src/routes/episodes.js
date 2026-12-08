@@ -69,7 +69,8 @@ export function createEpisodeHandlers({ config, services, now = Date.now }) {
       cacheStatus: meta.cacheStatus,
       age: meta.age,
       upstreamMs: meta.upstreamMs,
-      etagSeed: meta.etagSeed,
+      // التمثيل يخص حلقة بعينها؛ لا يجوز أن يحمل ETag فهرس المسلسل المشترك.
+      etagSeed: `${meta.etagSeed ?? ''}|episode:${seriesId}:${season}:${episode}`,
     };
   }
 
@@ -98,7 +99,8 @@ export function createEpisodeHandlers({ config, services, now = Date.now }) {
       cacheStatus: meta.cacheStatus,
       age: meta.age,
       upstreamMs: meta.upstreamMs,
-      etagSeed: meta.etagSeed,
+      // التمثيل يخص موسماً بعينه؛ لا يجوز أن يحمل ETag فهرس المسلسل المشترك.
+      etagSeed: `${meta.etagSeed ?? ''}|season:${seriesId}:${season}`,
     };
   }
 

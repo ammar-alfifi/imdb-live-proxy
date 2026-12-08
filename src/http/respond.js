@@ -71,7 +71,11 @@ export function createResponder({ config, metrics }) {
       const accepted = String(req.headers['accept-encoding'] || '');
       if (accepted.includes('br')) encoding = 'br';
       else if (accepted.includes('gzip')) encoding = 'gzip';
-      if (encoding) outPayload = compress(etag ?? String(payload.length), payload, encoding);
+      // مفتاح نسخة الضغط = بصمة المحتوى نفسه، لا ETag: ETag قد يكون مشتركاً بين تمثيلات مختلفة.
+      if (encoding) {
+        const contentHash = createHash('sha1').update(payload).digest('base64url');
+        outPayload = compress(contentHash, payload, encoding);
+      }
     }
 
     const responseHeaders = {
