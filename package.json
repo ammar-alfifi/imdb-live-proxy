@@ -1,14 +1,20 @@
 {
   "name": "imdb-live-proxy",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "وسيط حيّ لبيانات IMDb من مضيف غير محجوب (Render) — بلا اعتماديات",
+  "description": "وسيط حيّ لبيانات IMDb من مضيف غير محجوب — Node.js بلا اعتماديات، مع كاش وتجميع",
   "type": "module",
   "main": "server.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "bench": "node bench/upstream.mjs",
+    "bench:load": "node bench/load.mjs",
+    "bench:compare": "node bench/compare.mjs",
+    "lint": "node --check server.js && find src test bench -type f \\( -name '*.js' -o -name '*.mjs' \\) -exec node --check {} \\;"
   }
 }

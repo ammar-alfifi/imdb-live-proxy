@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-12-08",
+  "source": "PLAN.md §3.4 / §4 — الخادم القديم (server.js قبل إعادة الكتابة)",
+  "note": "قياسات مرجعية من نفس الآلة. تُستخدم في bench/compare.mjs عند غياب --before.",
+  "scenarios": {
+    "rating_miss": {
+      "p50Ms": 300,
+      "p95Ms": 920,
+      "upstreamCallsPerRequest": 1,
+      "note": "IMDb مباشرة بلا كاش: 233–920ms"
+    },
+    "rating_hit": {
+      "p50Ms": null,
+      "note": "غير متاح: لا كاش في الخادم القديم"
+    },
+    "season_long": {
+      "ms": 2127,
+      "upstreamCalls": 3,
+      "note": "/season/tt0096697/1 — ثلاث صفحات رغم أن الموسم في الأولى"
+    },
+    "batch_50": {
+      "p50Ms": 40000,
+      "upstreamCalls": 50,
+      "note": "50 نداء × ~800ms؛ الخطة تقيس 1.57s لدفعة واحدة"
+    },
+    "episode_invalid_input": {
+      "ms": 711,
+      "upstreamCalls": 1,
+      "note": "نداء IMDb مهدور قبل التحقق من season/episode"
+    }
+  },
+  "targets": {
+    "cacheHitP50Ms": 2,
+    "cacheHitP95Ms": 10,
+    "seasonFromCacheMs": 5,
+    "batch50Ms": 2000,
+    "upstreamCallsPer100Requests": 10,
+    "memoryMbAt50kEntries": 128
+  }
+}
