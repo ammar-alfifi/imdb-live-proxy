@@ -5,6 +5,9 @@ import { brotliCompressSync, gzipSync, constants as zlibConstants } from 'node:z
 const MIN_COMPRESS_BYTES = 1024;
 const COMPRESS_CACHE_MAX = 200;
 const weakEtag = (payload) => `W/"${createHash('sha1').update(payload).digest('base64url')}"`;
+const VALID_ETAG = /^(W\/)?"[^"]*"$/;
+// قد يكون البذرة ETag كاملاً من الكاش، أو بذرة خام (نص + معرّف الموسم/الحلقة).
+const etagFromSeed = (seed, payload) => (seed ? (VALID_ETAG.test(seed) ? seed : weakEtag(seed)) : weakEtag(payload));
 
 function etagMatches(header, etag) {
   if (!header || !etag) return false;
@@ -51,17 +54,17 @@ export function createResponder({ config, metrics }) {
     let etag;
     if (Buffer.isBuffer(body)) {
       payload = body;
-      etag = etagSeed ? (etagSeed.startsWith('W/') ? etagSeed : weakEtag(etagSeed)) : weakEtag(payload);
+      etag = etagFromSeed(etagSeed, payload);
     } else if (typeof body === 'string') {
       payload = Buffer.from(body);
-      etag = etagSeed ? (etagSeed.startsWith('W/') ? etagSeed : weakEtag(etagSeed)) : weakEtag(payload);
+      etag = etagFromSeed(etagSeed, payload);
     } else if (body === undefined || body === null) {
       payload = Buffer.alloc(0);
       etag = etagSeed ?? undefined;
     } else {
       const json = JSON.stringify(body);
       payload = Buffer.from(json);
-      etag = etagSeed ? (etagSeed.startsWith('W/') ? etagSeed : weakEtag(etagSeed)) : weakEtag(json);
+      etag = etagFromSeed(etagSeed, payload);
     }
 
     const notModified = etag ? etagMatches(req.headers['if-none-match'], etag) : false;

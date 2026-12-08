@@ -310,6 +310,7 @@ test('ETag: موسمان مختلفان لا يتبادلان 304', async () => 
   const a = await request('/season/tt0096697/38', { headers: { 'accept-encoding': 'gzip' } });
   const etag = a.headers.get('etag');
   assert.ok(etag);
+  assert.match(etag, /^W\/"[^"]+"$/);
   const b = await request('/season/tt0096697/39', { headers: { 'if-none-match': etag } });
   assert.equal(b.status, 200);
   assert.equal((await b.json()).season, 39);
